@@ -15,3 +15,6 @@ coverage.out
 
 # Claude Code
 .claude/
+
+# Relatório de desenvolvimento
+RELATORIO.md
