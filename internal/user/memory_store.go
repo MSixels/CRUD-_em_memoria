@@ -1,30 +1,31 @@
 package user
 
 import (
-	"errors"
 	"sync"
 
 	"github.com/google/uuid"
 )
 
-// ErrNotFound is returned by store methods when no user matches the given ID.
-var ErrNotFound = errors.New("user not found")
-
-// Store is an in-memory, concurrency-safe collection of users backed by a map.
-type Store struct {
+// InMemoryStore is a concurrency-safe collection of users backed by a map.
+// It implements Store and is kept from the first part of the challenge for
+// reference and unit testing without a database.
+type InMemoryStore struct {
 	mu    sync.RWMutex
 	users map[uuid.UUID]User
 }
 
-// NewStore creates an empty Store ready to use.
-func NewStore() *Store {
-	return &Store{
+// compile-time assertion that InMemoryStore satisfies the Store interface.
+var _ Store = (*InMemoryStore)(nil)
+
+// NewInMemoryStore creates an empty InMemoryStore ready to use.
+func NewInMemoryStore() *InMemoryStore {
+	return &InMemoryStore{
 		users: make(map[uuid.UUID]User),
 	}
 }
 
 // FindAll returns every stored user as a slice (never nil).
-func (s *Store) FindAll() ([]User, error) {
+func (s *InMemoryStore) FindAll() ([]User, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
@@ -36,7 +37,7 @@ func (s *Store) FindAll() ([]User, error) {
 }
 
 // FindByID returns a pointer to the user with the given ID, or ErrNotFound.
-func (s *Store) FindByID(id uuid.UUID) (*User, error) {
+func (s *InMemoryStore) FindByID(id uuid.UUID) (*User, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
@@ -48,7 +49,7 @@ func (s *Store) FindByID(id uuid.UUID) (*User, error) {
 }
 
 // Insert generates a new UUID for u, stores it, and returns the saved user.
-func (s *Store) Insert(u User) (*User, error) {
+func (s *InMemoryStore) Insert(u User) (*User, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
@@ -59,7 +60,7 @@ func (s *Store) Insert(u User) (*User, error) {
 
 // Update replaces the mutable fields of an existing user with those from
 // updates, keeping the original ID. It returns ErrNotFound if absent.
-func (s *Store) Update(id uuid.UUID, updates User) (*User, error) {
+func (s *InMemoryStore) Update(id uuid.UUID, updates User) (*User, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
@@ -77,7 +78,7 @@ func (s *Store) Update(id uuid.UUID, updates User) (*User, error) {
 
 // Delete removes the user with the given ID and returns the deleted user, or
 // ErrNotFound if no such user exists.
-func (s *Store) Delete(id uuid.UUID) (*User, error) {
+func (s *InMemoryStore) Delete(id uuid.UUID) (*User, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 

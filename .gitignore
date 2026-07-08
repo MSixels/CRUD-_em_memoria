@@ -13,6 +13,13 @@ coverage.out
 .idea/
 .vscode/
 
+# Environment variables (secrets)
+.env
+*.env
+
+# PostgreSQL data volume
+pg_data/
+
 # Claude Code
 .claude/
 

@@ -24,13 +24,15 @@ const (
 	bioMaxLen  = 450
 )
 
-// UserHandler wires the HTTP endpoints to an injected user store.
+// UserHandler wires the HTTP endpoints to an injected user store. It depends on
+// the user.Store interface, so the concrete backend (in-memory or PostgreSQL)
+// can change without touching this layer.
 type UserHandler struct {
-	store *user.Store
+	store user.Store
 }
 
 // NewUserHandler builds a UserHandler backed by the given store.
-func NewUserHandler(store *user.Store) *UserHandler {
+func NewUserHandler(store user.Store) *UserHandler {
 	return &UserHandler{store: store}
 }
 
